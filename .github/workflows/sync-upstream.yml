@@ -1,0 +1,23 @@
+name: Sync fork with upstream
+on:
+  schedule:
+    - cron: '0 2 * * 1'  # 每周一 10:00（北京时间），UTC 02:00
+  workflow_dispatch:  # 也可在 Actions 页面手动触发
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync with mc2u/Loon
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BEHIND=$(gh api "repos/Nixi-N/Loon/compare/main...mc2u:Loon:main" --jq '.behind_by')
+          echo "落后上游 $BEHIND 个提交"
+          if [ "$BEHIND" != "0" ]; then
+            gh api repos/Nixi-N/Loon/merge-upstream -f branch=main
+            echo "已同步"
+          fi
